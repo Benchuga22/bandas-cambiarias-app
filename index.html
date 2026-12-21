@@ -115,39 +115,40 @@ figure{margin:6px 0 0}
 <body>
 <div class="wrap">
 <header>
-  <h1>Dólar mayorista vs. bandas cambiarias</h1>
-  <span class="stamp">Último cierre <b id="stamp">—</b></span>
+  <h1 data-i18n="title">Dólar mayorista vs. bandas cambiarias</h1>
+  <span class="stamp"><span data-i18n="ultimo">Último cierre</span> <b id="stamp">—</b></span>
+  <button class="langbtn" id="langBtn" type="button" aria-label="Switch to English">EN</button>
 </header>
 
 <section class="main">
   <div class="readout" id="readout"></div>
   <div class="controls">
-    <div class="seg" role="group" aria-label="Período" id="rangos">
-      <button type="button" data-m="0">Todo</button>
-      <button type="button" data-m="12">12 meses</button>
-      <button type="button" data-m="6">6 meses</button>
-      <button type="button" data-m="3">3 meses</button>
+    <div class="seg" role="group" aria-label="Período" data-i18n-aria="periodo" id="rangos">
+      <button type="button" data-m="0" data-i18n="todo">Todo</button>
+      <button type="button" data-m="12" data-i18n="m12">12 meses</button>
+      <button type="button" data-m="6" data-i18n="m6">6 meses</button>
+      <button type="button" data-m="3" data-i18n="m3">3 meses</button>
     </div>
-    <label class="chk"><input type="checkbox" id="prom" checked> Promedio de la banda</label>
+    <label class="chk"><input type="checkbox" id="prom" checked> <span data-i18n="chkProm">Promedio de la banda</span></label>
   </div>
   <figure>
-    <svg class="chart" id="chart" role="img" aria-label="Dólar mayorista, piso y techo de la banda cambiaria"></svg>
+    <svg class="chart" id="chart" role="img" data-i18n-aria="chartAria" aria-label="Dólar mayorista, piso y techo de la banda cambiaria"></svg>
     <div class="legend" id="legend"></div>
     <figcaption class="hoverbar" id="hover"></figcaption>
   </figure>
 </section>
 
 <div class="notes">
-  <div><h3>De dónde salen los datos</h3>
-    <p>Dólar mayorista: cierre diario de <a href="https://marketdata.mae.com.ar/titulos/FOR/UST$T?plazo=000&segmento=M&moneda=T">A3 Mercados / MAE</a> (UST$T, plazo 000).
+  <div><h3 data-i18n="n1T">De dónde salen los datos</h3>
+    <p data-i18n="n1">Dólar mayorista: cierre diario de <a href="https://marketdata.mae.com.ar/titulos/FOR/UST$T?plazo=000&segmento=M&moneda=T">A3 Mercados / MAE</a> (UST$T, plazo 000).
     Piso y techo: series 1187 y 1188 del <a href="https://api.bcra.gob.ar/estadisticas/v4.0/monetarias">BCRA</a>.
     El valor actual se consulta a <a href="https://dolarapi.com/v1/dolares/mayorista">DolarAPI</a> al abrir la página.</p></div>
-  <div><h3>Actualización</h3>
-    <p>El histórico se actualiza solo, de lunes a viernes después del cierre del mercado.
+  <div><h3 data-i18n="n2T">Actualización</h3>
+    <p data-i18n="n2">El histórico se actualiza solo, de lunes a viernes después del cierre del mercado.
     Datos completos: <a href="data/mayorista.csv">mayorista.csv</a> · <a href="data/bandas.csv">bandas.csv</a>.</p></div>
 </div>
 
-<footer class="contact">Consultas o feedback:
+<footer class="contact"><span data-i18n="contact">Consultas o feedback:</span>
   <a href="mailto:benjamingomezalonso@gmail.com">benjamingomezalonso@gmail.com</a></footer>
 </div>
 
@@ -156,13 +157,49 @@ figure{margin:6px 0 0}
 // GitHub Pages, así que la copia servida por la página (respaldo) puede quedar vieja.
 const RAW="https://raw.githubusercontent.com/Benchuga22/bandas-cambiarias-app/main/";
 const DOLARAPI="https://dolarapi.com/v1/dolares/mayorista";
-const DIA=864e5, MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const DIA=864e5;
+const I18N={
+  es:{title:"Dólar mayorista vs. bandas cambiarias", ultimo:"Último cierre", periodo:"Período",
+    todo:"Todo", m12:"12 meses", m6:"6 meses", m3:"3 meses", chkProm:"Promedio de la banda",
+    chartAria:"Dólar mayorista, piso y techo de la banda cambiaria",
+    kUsd:"Dólar mayorista", kTecho:"Techo de la banda", kPiso:"Piso de la banda",
+    kSube:"Suba hasta el techo", kBaja:"Baja hasta el piso", cierre:"Cierre del ", hora:"",
+    usd:"Dólar mayorista", dolar:"Dólar", techo:"Techo", piso:"Piso", prom:"Promedio",
+    inicio:"Inicio del régimen de bandas", hint:"Pasá el cursor sobre el gráfico para leer día a día.",
+    error:"No se pudieron cargar los datos. Probá recargar la página.",
+    n1T:"De dónde salen los datos", n2T:"Actualización", contact:"Consultas o feedback:",
+    n1:`Dólar mayorista: cierre diario de <a href="https://marketdata.mae.com.ar/titulos/FOR/UST$T?plazo=000&segmento=M&moneda=T">A3 Mercados / MAE</a> (UST$T, plazo 000).
+    Piso y techo: series 1187 y 1188 del <a href="https://api.bcra.gob.ar/estadisticas/v4.0/monetarias">BCRA</a>.
+    El valor actual se consulta a <a href="https://dolarapi.com/v1/dolares/mayorista">DolarAPI</a> al abrir la página.`,
+    n2:`El histórico se actualiza solo, de lunes a viernes después del cierre del mercado.
+    Datos completos: <a href="data/mayorista.csv">mayorista.csv</a> · <a href="data/bandas.csv">bandas.csv</a>.`,
+    mes:["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"],
+    loc:"es-AR", langBtn:"EN", langAria:"Switch to English"},
+  en:{title:"Argentina's wholesale dollar vs. exchange rate bands", ultimo:"Last close", periodo:"Period",
+    todo:"All", m12:"12 months", m6:"6 months", m3:"3 months", chkProm:"Band midpoint",
+    chartAria:"Wholesale dollar, floor and ceiling of the exchange rate band",
+    kUsd:"Wholesale dollar (ARS)", kTecho:"Band ceiling", kPiso:"Band floor",
+    kSube:"Rise to ceiling", kBaja:"Drop to floor", cierre:"Close, ", hora:" ART",
+    usd:"Wholesale dollar", dolar:"Dollar", techo:"Ceiling", piso:"Floor", prom:"Midpoint",
+    inicio:"Start of the band regime", hint:"Hover over the chart to read day by day.",
+    error:"The data could not be loaded. Try reloading the page.",
+    n1T:"Where the data comes from", n2T:"Updates", contact:"Questions or feedback:",
+    n1:`Wholesale dollar, in Argentine pesos: daily close from <a href="https://marketdata.mae.com.ar/titulos/FOR/UST$T?plazo=000&segmento=M&moneda=T">A3 Mercados / MAE</a> (UST$T, same-day settlement).
+    Floor and ceiling: series 1187 and 1188 from the <a href="https://api.bcra.gob.ar/estadisticas/v4.0/monetarias">BCRA</a>, Argentina's central bank.
+    The current value is fetched from <a href="https://dolarapi.com/v1/dolares/mayorista">DolarAPI</a> when the page opens.`,
+    n2:`The history updates automatically, Monday to Friday after the market closes.
+    Full data: <a href="data/mayorista.csv">mayorista.csv</a> · <a href="data/bandas.csv">bandas.csv</a>.`,
+    mes:["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"],
+    loc:"en-US", langBtn:"ES", langAria:"Cambiar a español"}
+};
+let LANG="es", T=I18N.es;
 const S={meses:0,prom:true,hover:null};
 let usd=[],bandas=[],vivo=null;
 const $=id=>document.getElementById(id);
-const nf=(v,d=2)=>v.toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const nf=(v,d=2)=>v.toLocaleString(T.loc,{minimumFractionDigits:d,maximumFractionDigits:d});
 const pf=v=>(v>0?"+":"")+nf(v,1)+"%";
-const fecha=t=>{const d=new Date(t);return d.getUTCDate()+" "+MES[d.getUTCMonth()]+" "+d.getUTCFullYear();};
+const fecha=t=>{const d=new Date(t);const D=d.getUTCDate(),m=T.mes[d.getUTCMonth()],y=d.getUTCFullYear();
+  return LANG==="en"?`${m} ${D}, ${y}`:`${D} ${m} ${y}`;};
 const E=(n,a,txt)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",n);
   for(const k in a)e.setAttribute(k,a[k]); if(txt!=null)e.textContent=txt; $("chart").appendChild(e); return e;};
 
@@ -193,9 +230,9 @@ function lectura(){
   const h=w?String(new Date(w.t).getUTCHours()).padStart(2,"0")+":"+String(new Date(w.t).getUTCMinutes()).padStart(2,"0"):"";
   $("stamp").textContent=fecha(u[0]);
   const k=(l,x,s="")=>`<div class="kpi"><div class="lab">${l}</div><div class="val">${x}</div><div class="live">${s}</div></div>`;
-  $("readout").innerHTML=k("Dólar mayorista","$"+nf(v),w?`DolarAPI, ${fecha(t)} ${h}`:`Cierre del ${fecha(t)}`)
-    +k("Techo de la banda","$"+nf(b[2]),"BCRA, "+fecha(b[0]))+k("Piso de la banda","$"+nf(b[1]),"BCRA, "+fecha(b[0]))
-    +k("Suba hasta el techo",pf((b[2]/v-1)*100))+k("Baja hasta el piso",pf((b[1]/v-1)*100));
+  $("readout").innerHTML=k(T.kUsd,"$"+nf(v),w?`DolarAPI, ${fecha(t)} ${h}${T.hora}`:T.cierre+fecha(t))
+    +k(T.kTecho,"$"+nf(b[2]),"BCRA, "+fecha(b[0]))+k(T.kPiso,"$"+nf(b[1]),"BCRA, "+fecha(b[0]))
+    +k(T.kSube,pf((b[2]/v-1)*100))+k(T.kBaja,pf((b[1]/v-1)*100));
 }
 
 function dibujar(){
@@ -218,7 +255,7 @@ function dibujar(){
   const nm=(x1-x0)/DIA/30.4, cada=[1,2,3,6].find(p=>nm/p<=(W<600?5:12))||12;
   for(let d=new Date(x0),t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1);t<x1;){
     const q=new Date(t),m=q.getUTCMonth();
-    if(m%cada===0&&X(t)<W-M.r-10) E("text",{x:X(t),y:yb+18,"text-anchor":"middle","font-size":11.5,fill:"var(--ink2)"},MES[m]+" "+String(q.getUTCFullYear()).slice(2));
+    if(m%cada===0&&X(t)<W-M.r-10) E("text",{x:X(t),y:yb+18,"text-anchor":"middle","font-size":11.5,fill:"var(--ink2)"},T.mes[m]+" "+String(q.getUTCFullYear()).slice(2));
     t=Date.UTC(q.getUTCFullYear(),m+1,1);
   }
   const P=(f,c)=>f.map((r,i)=>(i?"L":"M")+X(r[0]).toFixed(1)+","+Y(c(r)).toFixed(1)).join("");
@@ -227,7 +264,7 @@ function dibujar(){
   const ini=bandas[0][0];
   if(ini>=x0){
     E("line",{x1:X(ini),x2:X(ini),y1:M.t,y2:yb,stroke:"var(--ink2)","stroke-dasharray":"3 3",opacity:.7});
-    E("text",{x:X(ini)+5,y:M.t-8,"font-size":11.5,fill:"var(--ink2)"},"Inicio del régimen de bandas");
+    E("text",{x:X(ini)+5,y:M.t-8,"font-size":11.5,fill:"var(--ink2)"},T.inicio);
   }
   tra(P(B,r=>r[2]),"var(--down)",2,"6 4"); tra(P(B,r=>r[1]),"var(--up)",2,"6 4");
   if(S.prom) tra(P(B,r=>(r[1]+r[2])/2),"var(--serie)",1.5,"2 3");
@@ -236,12 +273,12 @@ function dibujar(){
   E("text",{x:X(fin[0]),y:Y(fin[1])-11,"text-anchor":"middle","font-size":13,"font-weight":600,fill:"var(--ink)",
     stroke:"var(--panel)","stroke-width":4,"paint-order":"stroke"},"$"+nf(fin[1],0));
   if(M.r>50){const u=B[B.length-1];
-    [["Techo",u[2]],["Piso",u[1]],...(S.prom?[["Promedio",(u[1]+u[2])/2]]:[])].forEach(([n,v])=>
+    [[T.techo,u[2]],[T.piso,u[1]],...(S.prom?[[T.prom,(u[1]+u[2])/2]]:[])].forEach(([n,v])=>
       E("text",{x:X(u[0])+7,y:Y(v)+4,"font-size":12,fill:"var(--ink2)"},n));}
-  $("legend").innerHTML=[["Dólar mayorista","--ink","solid"],["Techo","--down","dashed"],["Piso","--up","dashed"],
-    ...(S.prom?[["Promedio","--serie","dotted"]]:[])].map(([n,c,s])=>`<span><i class="swatch" style="border-top-color:var(${c});border-top-style:${s}"></i>${n}</span>`).join("");
+  $("legend").innerHTML=[[T.usd,"--ink","solid"],[T.techo,"--down","dashed"],[T.piso,"--up","dashed"],
+    ...(S.prom?[[T.prom,"--serie","dotted"]]:[])].map(([n,c,s])=>`<span><i class="swatch" style="border-top-color:var(${c});border-top-style:${s}"></i>${n}</span>`).join("");
 
-  const hb=$("hover"); hb.textContent="Pasá el cursor sobre el gráfico para leer día a día.";
+  const hb=$("hover"); hb.textContent=T.hint;
   const cur=E("line",{y1:M.t,y2:yb,stroke:"var(--ink2)",visibility:"hidden"});
   const pt=E("circle",{r:4,fill:"var(--ink)",stroke:"var(--panel)","stroke-width":2,visibility:"hidden"});
   const dias=[...new Set([...L,...B].map(r=>r[0]))].sort((a,b)=>a-b);
@@ -251,22 +288,31 @@ function dibujar(){
     const u=L.find(r=>r[0]===d), b=d>=ini?hasta(bandas,d):null;
     cur.setAttribute("x1",X(d));cur.setAttribute("x2",X(d));cur.setAttribute("visibility","visible");
     pt.setAttribute("visibility",u?"visible":"hidden"); if(u){pt.setAttribute("cx",X(d));pt.setAttribute("cy",Y(u[1]));}
-    hb.innerHTML=`<b>${fecha(d)}</b>`+(u?`<span>Dólar <b>$${nf(u[1])}</b></span>`:"")
-      +(b?`<span>Techo <b>$${nf(b[2])}</b></span><span>Piso <b>$${nf(b[1])}</b></span><span>Promedio <b>$${nf((b[1]+b[2])/2)}</b></span>`:"");
+    hb.innerHTML=`<b>${fecha(d)}</b>`+(u?`<span>${T.dolar} <b>$${nf(u[1])}</b></span>`:"")
+      +(b?`<span>${T.techo} <b>$${nf(b[2])}</b></span><span>${T.piso} <b>$${nf(b[1])}</b></span><span>${T.prom} <b>$${nf((b[1]+b[2])/2)}</b></span>`:"");
   };
   svg.onpointerleave=()=>{cur.setAttribute("visibility","hidden");pt.setAttribute("visibility","hidden");
-    hb.textContent="Pasá el cursor sobre el gráfico para leer día a día.";};
+    hb.textContent=T.hint;};
   document.querySelectorAll("#rangos button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.m===S.meses));
 }
 const render=()=>{lectura();dibujar();};
+let listo=false;
+function applyLang(lang){
+  LANG=lang; T=I18N[lang]; document.documentElement.lang=lang==="en"?"en":"es-AR"; document.title=T.title;
+  document.querySelectorAll("[data-i18n]").forEach(e=>e.innerHTML=T[e.dataset.i18n]);
+  document.querySelectorAll("[data-i18n-aria]").forEach(e=>e.setAttribute("aria-label",T[e.dataset.i18nAria]));
+  $("langBtn").textContent=T.langBtn; $("langBtn").setAttribute("aria-label",T.langAria);
+  if(listo) render();
+}
+$("langBtn").onclick=()=>applyLang(LANG==="es"?"en":"es");
 (async()=>{
   try{[usd,bandas]=await Promise.all([csv("data/mayorista.csv"),csv("data/bandas.csv")]);}
-  catch(e){document.querySelector(".main").innerHTML='<p class="error">No se pudieron cargar los datos. Probá recargar la página.</p>';return;}
+  catch(e){document.querySelector(".main").innerHTML=`<p class="error" data-i18n="error">${T.error}</p>`;return;}
   usd=usd.filter(r=>r[0]>=Date.UTC(2025,0,1));
   document.querySelectorAll("#rangos button").forEach(b=>b.onclick=()=>{S.meses=+b.dataset.m;dibujar();});
   $("prom").onchange=e=>{S.prom=e.target.checked;dibujar();};
   let an=0; new ResizeObserver(()=>{const w=$("chart").clientWidth;if(w!==an){an=w;dibujar();}}).observe($("chart"));
-  render(); vivo=await traerVivo(); if(vivo)render();
+  listo=true; render(); vivo=await traerVivo(); if(vivo)render();
 })();
 </script>
 </body>
