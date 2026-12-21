@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dólar mayorista vs. bandas cambiarias</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,75..125,300..700;1,75..125,400&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#14202a; --ink2:#51636f; --ink3:#7d8d99;
+  --paper:#e8edf0; --panel:#ffffff;
+  --rule:#c4d0d8; --rule-soft:#e2e9ed;
+  --serie:#0f6e8b; --serie-fill:rgba(15,110,139,.10);
+  --ref:#a8791a; --orig:#a2b2bd;
+  --up:#1b7a56; --down:#a63446;
+  --focus:#0f6e8b;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{
+  background:var(--paper); color:var(--ink);
+  font-family:"Archivo","Helvetica Neue",Arial,sans-serif;
+  font-variant-numeric:tabular-nums; font-size:15px; line-height:1.45;
+  -webkit-font-smoothing:antialiased;
+}
+button{font:inherit;color:inherit;background:none;border:none;cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px;border-radius:2px}
+
+.wrap{max-width:1240px;margin:0 auto;padding:26px 22px 46px}
+
+/* ── encabezado ───────────────────────────────── */
+header{display:flex;flex-wrap:wrap;align-items:baseline;gap:8px 20px;
+  padding-bottom:12px;border-bottom:2px solid var(--ink)}
+h1{margin:0;font-size:25px;font-weight:600;letter-spacing:-.015em;font-stretch:96%}
+header .sub{color:var(--ink2);font-size:14px;font-stretch:92%}
+header .stamp{margin-left:auto;color:var(--ink2);font-size:13px}
+header .stamp b{color:var(--ink);font-weight:600}
+.langbtn{align-self:center;border:1px solid var(--rule);background:var(--panel);
+  color:var(--ink2);font-size:12px;font-weight:600;font-stretch:90%;letter-spacing:.03em;
+  padding:5px 12px;border-radius:2px;flex:none}
+.langbtn:hover{background:var(--ink);color:#fff;border-color:var(--ink)}
+
+/* ── panel principal ──────────────────────────── */
+.main{background:var(--panel);border:1px solid var(--rule);padding:18px 20px 12px;min-width:0}
+.titleline{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 12px}
+.titleline h2{margin:0;font-size:20px;font-weight:600;letter-spacing:-.01em;font-stretch:94%}
+.titleline .code{font-size:12px;font-weight:600;color:#fff;background:var(--ink);
+  padding:2px 6px;align-self:center}
+
+.readout{display:flex;flex-wrap:wrap;gap:0 30px;margin:16px 0 4px;
+  padding-bottom:14px;border-bottom:1px solid var(--rule-soft)}
+.kpi .lab{font-size:11.5px;color:var(--ink2);font-stretch:90%;margin-bottom:1px}
+.kpi .lab[title]{cursor:help;text-decoration:underline dotted;text-decoration-color:var(--rule);
+  text-decoration-thickness:1px;text-underline-offset:2px}
+.kpi .val{font-size:27px;font-weight:600;letter-spacing:-.02em;line-height:1.05;font-stretch:96%}
+.kpi .val small{font-size:14px;font-weight:400;color:var(--ink2);letter-spacing:0}
+.pos{color:var(--up)} .neg{color:var(--down)}
+
+.controls{display:flex;flex-wrap:wrap;gap:14px 22px;align-items:center;margin:14px 0 6px}
+.seg{display:inline-flex;border:1px solid var(--rule)}
+.seg button{padding:5px 11px;font-size:12.5px;color:var(--ink2);font-stretch:90%;
+  border-right:1px solid var(--rule)}
+.seg button:last-child{border-right:none}
+.seg button[aria-pressed="true"]{background:var(--ink);color:#fff;font-weight:600}
+.chk{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);
+  font-stretch:90%;cursor:pointer}
+.chk input{accent-color:var(--serie);margin:0}
+
+figure{margin:6px 0 0}
+.chart{width:100%;display:block;touch-action:pan-y}
+.chart text{font-family:inherit;font-variant-numeric:tabular-nums}
+
+.legend{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:12px;color:var(--ink2);font-stretch:90%}
+.legend span{display:inline-flex;align-items:center;gap:6px}
+.swatch{width:16px;height:0;border-top-width:2.5px;border-top-style:solid}
+
+.hoverbar{display:flex;flex-wrap:wrap;gap:4px 18px;margin-top:10px;padding-top:9px;
+  border-top:1px solid var(--rule-soft);font-size:12.5px;color:var(--ink2);min-height:22px;font-stretch:90%}
+.hoverbar b{color:var(--ink);font-weight:600}
+
+/* ── pie ──────────────────────────────────────── */
+.about{margin-top:26px;padding:20px 24px;background:var(--panel);border:1px solid var(--rule);
+  border-left:3px solid var(--serie)}
+.about h3{margin:0 0 9px;font-size:16px;color:var(--ink);font-weight:600;font-stretch:94%;letter-spacing:-.01em}
+.about p{margin:0 0 10px;font-size:13.5px;color:var(--ink2);line-height:1.62}
+.about p:last-child{margin-bottom:0}
+.about b{color:var(--ink);font-weight:600}
+.notes{margin-top:22px;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:20px 34px;
+  font-size:12.5px;color:var(--ink2);line-height:1.55}
+.contact{margin-top:26px;padding-top:16px;border-top:1px solid var(--rule);
+  text-align:center;font-size:13px;color:var(--ink2);font-stretch:92%}
+.contact a{color:var(--serie);font-weight:600;text-decoration:none;margin-left:4px}
+.contact a:hover{text-decoration:underline}
+.notes h3{margin:0 0 5px;font-size:13px;color:var(--ink);font-weight:600;font-stretch:92%}
+.notes p{margin:0 0 8px}
+.notes a{color:var(--serie)}
+.fitbar{display:flex;align-items:center;gap:9px;margin:7px 0 3px}
+.fitbar .num{font-size:21px;font-weight:600;color:var(--ink);letter-spacing:-.02em}
+
+@media (prefers-reduced-motion:no-preference){
+  .item,.seg button{transition:background-color .12s ease,color .12s ease}
+}
+
+.main{margin-top:20px}
+.main .readout{margin-top:0}
+.live{font-size:11.5px;color:var(--ink2)}
+.chart{cursor:crosshair}
+.error{padding:30px 0;color:var(--down)}
+@media (max-width:700px){.wrap{padding:18px 12px 34px}.main{padding:14px 12px 10px}
+  .kpi .val{font-size:22px}.readout{gap:10px 22px}header .stamp{margin-left:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <h1>Dólar mayorista vs. bandas cambiarias</h1>
+  <span class="stamp">Último cierre <b id="stamp">—</b></span>
+</header>
+
+<section class="main">
+  <div class="readout" id="readout"></div>
+  <div class="controls">
+    <div class="seg" role="group" aria-label="Período" id="rangos">
+      <button type="button" data-m="0">Todo</button>
+      <button type="button" data-m="12">12 meses</button>
+      <button type="button" data-m="6">6 meses</button>
+      <button type="button" data-m="3">3 meses</button>
+    </div>
+    <label class="chk"><input type="checkbox" id="prom" checked> Promedio de la banda</label>
+  </div>
+  <figure>
+    <svg class="chart" id="chart" role="img" aria-label="Dólar mayorista, piso y techo de la banda cambiaria"></svg>
+    <div class="legend" id="legend"></div>
+    <figcaption class="hoverbar" id="hover"></figcaption>
+  </figure>
+</section>
+
+<div class="notes">
+  <div><h3>De dónde salen los datos</h3>
+    <p>Dólar mayorista: cierre diario de <a href="https://marketdata.mae.com.ar/titulos/FOR/UST$T?plazo=000&segmento=M&moneda=T">A3 Mercados / MAE</a> (UST$T, plazo 000).
+    Piso y techo: series 1187 y 1188 del <a href="https://api.bcra.gob.ar/estadisticas/v4.0/monetarias">BCRA</a>.
+    El valor actual se consulta a <a href="https://dolarapi.com/v1/dolares/mayorista">DolarAPI</a> al abrir la página.</p></div>
+  <div><h3>Actualización</h3>
+    <p>El histórico se actualiza solo, de lunes a viernes después del cierre del mercado.
+    Datos completos: <a href="data/mayorista.csv">mayorista.csv</a> · <a href="data/bandas.csv">bandas.csv</a>.</p></div>
+</div>
+
+<footer class="contact">Consultas o feedback:
+  <a href="mailto:benjamingomezalonso@gmail.com">benjamingomezalonso@gmail.com</a></footer>
+</div>
+
+<script>
+// Los CSV se leen de GitHub directo: los commits del bot no vuelven a publicar
+// GitHub Pages, así que la copia servida por la página (respaldo) puede quedar vieja.
+const RAW="https://raw.githubusercontent.com/Benchuga22/bandas-cambiarias-app/main/";
+const DOLARAPI="https://dolarapi.com/v1/dolares/mayorista";
+const DIA=864e5, MES=["ene","feb","mar","abr","may","jun","jul","ago","sep","oct","nov","dic"];
+const S={meses:0,prom:true,hover:null};
+let usd=[],bandas=[],vivo=null;
+const $=id=>document.getElementById(id);
+const nf=(v,d=2)=>v.toLocaleString("es-AR",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pf=v=>(v>0?"+":"")+nf(v,1)+"%";
+const fecha=t=>{const d=new Date(t);return d.getUTCDate()+" "+MES[d.getUTCMonth()]+" "+d.getUTCFullYear();};
+const E=(n,a,txt)=>{const e=document.createElementNS("http://www.w3.org/2000/svg",n);
+  for(const k in a)e.setAttribute(k,a[k]); if(txt!=null)e.textContent=txt; $("chart").appendChild(e); return e;};
+
+async function bajar(url,ms=10000){
+  const c=new AbortController(), t=setTimeout(()=>c.abort(),ms);
+  try{const r=await fetch(url,{signal:c.signal}); if(!r.ok)throw Error(r.status); return await r.text();}
+  finally{clearTimeout(t);}
+}
+async function csv(path){
+  let txt; try{txt=await bajar(RAW+path);}catch(e){txt=await bajar(path);}
+  const f=txt.trim().split(/\r?\n/).slice(1).map(l=>{const p=l.split(",");
+    return [Date.parse(p[0]+"T00:00:00Z"),...p.slice(1).map(Number)];}).filter(r=>r.every(isFinite));
+  if(!f.length)throw Error("vacío"); return f.sort((a,b)=>a[0]-b[0]);
+}
+async function traerVivo(){
+  try{const j=JSON.parse(await bajar(DOLARAPI)), v=Number(j.venta), t=Date.parse(j.fechaActualizacion);
+    if(v>0&&isFinite(t)) return {v,t:t-3*36e5};   // hora argentina (UTC-3)
+  }catch(e){} return null;
+}
+// última fila con fecha <= t
+const hasta=(f,t)=>{let r=null;for(const x of f){if(x[0]>t)break;r=x;}return r;};
+
+// el valor en vivo se usa sólo si es del día del último cierre o posterior
+const vigente=()=>vivo&&vivo.t>=usd[usd.length-1][0]?vivo:null;
+
+function lectura(){
+  const u=usd[usd.length-1], w=vigente(), v=w?w.v:u[1], t=w?w.t:u[0], b=hasta(bandas,t);
+  const h=w?String(new Date(w.t).getUTCHours()).padStart(2,"0")+":"+String(new Date(w.t).getUTCMinutes()).padStart(2,"0"):"";
+  $("stamp").textContent=fecha(u[0]);
+  const k=(l,x,s="")=>`<div class="kpi"><div class="lab">${l}</div><div class="val">${x}</div><div class="live">${s}</div></div>`;
+  $("readout").innerHTML=k("Dólar mayorista","$"+nf(v),w?`DolarAPI, ${fecha(t)} ${h}`:`Cierre del ${fecha(t)}`)
+    +k("Techo de la banda","$"+nf(b[2]),"BCRA, "+fecha(b[0]))+k("Piso de la banda","$"+nf(b[1]),"BCRA, "+fecha(b[0]))
+    +k("Suba hasta el techo",pf((b[2]/v-1)*100))+k("Baja hasta el piso",pf((b[1]/v-1)*100));
+}
+
+function dibujar(){
+  const svg=$("chart"); svg.replaceChildren();
+  const W=svg.clientWidth||860,H=Math.max(300,Math.min(470,W*.46)),M={t:26,r:W<600?14:72,b:30,l:50};
+  svg.setAttribute("viewBox",`0 0 ${W} ${H}`); svg.setAttribute("height",H);
+  const w=vigente(), linea=w?[...usd,[w.t,w.v]]:usd, fin=linea[linea.length-1];
+  const x1=Math.max(bandas[bandas.length-1][0],fin[0]);
+  let x0=usd[0][0];
+  if(S.meses){const d=new Date(fin[0]); d.setUTCMonth(d.getUTCMonth()-S.meses); x0=Math.max(x0,+d);}
+  const L=linea.filter(r=>r[0]>=x0), B=bandas.filter(r=>r[0]>=x0);
+  const ys=[...L.map(r=>r[1]),...B.flatMap(r=>[r[1],r[2]])];
+  let lo=Math.min(...ys),hi=Math.max(...ys); const pad=(hi-lo)*.06; lo-=pad; hi+=pad;
+  const X=t=>M.l+(t-x0)/(x1-x0)*(W-M.l-M.r), Y=v=>H-M.b-(v-lo)/(hi-lo)*(H-M.t-M.b), yb=H-M.b;
+  const paso=[50,100,200,250,500,1000].find(p=>(hi-lo)/p<=7)||2000;
+  for(let v=Math.ceil(lo/paso)*paso;v<=hi;v+=paso){
+    E("line",{x1:M.l,x2:W-M.r,y1:Y(v),y2:Y(v),stroke:"var(--rule-soft)"});
+    E("text",{x:M.l-8,y:Y(v)+4,"text-anchor":"end","font-size":11.5,fill:"var(--ink2)"},nf(v,0));
+  }
+  const nm=(x1-x0)/DIA/30.4, cada=[1,2,3,6].find(p=>nm/p<=(W<600?5:12))||12;
+  for(let d=new Date(x0),t=Date.UTC(d.getUTCFullYear(),d.getUTCMonth()+1,1);t<x1;){
+    const q=new Date(t),m=q.getUTCMonth();
+    if(m%cada===0&&X(t)<W-M.r-10) E("text",{x:X(t),y:yb+18,"text-anchor":"middle","font-size":11.5,fill:"var(--ink2)"},MES[m]+" "+String(q.getUTCFullYear()).slice(2));
+    t=Date.UTC(q.getUTCFullYear(),m+1,1);
+  }
+  const P=(f,c)=>f.map((r,i)=>(i?"L":"M")+X(r[0]).toFixed(1)+","+Y(c(r)).toFixed(1)).join("");
+  const tra=(d,c,g,dash)=>E("path",{d,fill:"none",stroke:c,"stroke-width":g,"stroke-linejoin":"round",...(dash?{"stroke-dasharray":dash}:{})});
+  E("path",{d:P(B,r=>r[2])+P([...B].reverse(),r=>r[1]).replace("M","L")+"Z",fill:"var(--serie-fill)",opacity:.6});
+  const ini=bandas[0][0];
+  if(ini>=x0){
+    E("line",{x1:X(ini),x2:X(ini),y1:M.t,y2:yb,stroke:"var(--ink2)","stroke-dasharray":"3 3",opacity:.7});
+    E("text",{x:X(ini)+5,y:M.t-8,"font-size":11.5,fill:"var(--ink2)"},"Inicio del régimen de bandas");
+  }
+  tra(P(B,r=>r[2]),"var(--down)",2,"6 4"); tra(P(B,r=>r[1]),"var(--up)",2,"6 4");
+  if(S.prom) tra(P(B,r=>(r[1]+r[2])/2),"var(--serie)",1.5,"2 3");
+  tra(P(L,r=>r[1]),"var(--ink)",2.2);
+  E("circle",{cx:X(fin[0]),cy:Y(fin[1]),r:4.5,fill:"var(--ink)",stroke:"var(--panel)","stroke-width":2});
+  E("text",{x:X(fin[0]),y:Y(fin[1])-11,"text-anchor":"middle","font-size":13,"font-weight":600,fill:"var(--ink)",
+    stroke:"var(--panel)","stroke-width":4,"paint-order":"stroke"},"$"+nf(fin[1],0));
+  if(M.r>50){const u=B[B.length-1];
+    [["Techo",u[2]],["Piso",u[1]],...(S.prom?[["Promedio",(u[1]+u[2])/2]]:[])].forEach(([n,v])=>
+      E("text",{x:X(u[0])+7,y:Y(v)+4,"font-size":12,fill:"var(--ink2)"},n));}
+  $("legend").innerHTML=[["Dólar mayorista","--ink","solid"],["Techo","--down","dashed"],["Piso","--up","dashed"],
+    ...(S.prom?[["Promedio","--serie","dotted"]]:[])].map(([n,c,s])=>`<span><i class="swatch" style="border-top-color:var(${c});border-top-style:${s}"></i>${n}</span>`).join("");
+
+  const hb=$("hover"); hb.textContent="Pasá el cursor sobre el gráfico para leer día a día.";
+  const cur=E("line",{y1:M.t,y2:yb,stroke:"var(--ink2)",visibility:"hidden"});
+  const pt=E("circle",{r:4,fill:"var(--ink)",stroke:"var(--panel)","stroke-width":2,visibility:"hidden"});
+  const dias=[...new Set([...L,...B].map(r=>r[0]))].sort((a,b)=>a-b);
+  svg.onpointermove=ev=>{
+    const px=(ev.clientX-svg.getBoundingClientRect().left), t=x0+(px-M.l)/(W-M.l-M.r)*(x1-x0);
+    const d=dias.reduce((a,b)=>Math.abs(b-t)<Math.abs(a-t)?b:a);
+    const u=L.find(r=>r[0]===d), b=d>=ini?hasta(bandas,d):null;
+    cur.setAttribute("x1",X(d));cur.setAttribute("x2",X(d));cur.setAttribute("visibility","visible");
+    pt.setAttribute("visibility",u?"visible":"hidden"); if(u){pt.setAttribute("cx",X(d));pt.setAttribute("cy",Y(u[1]));}
+    hb.innerHTML=`<b>${fecha(d)}</b>`+(u?`<span>Dólar <b>$${nf(u[1])}</b></span>`:"")
+      +(b?`<span>Techo <b>$${nf(b[2])}</b></span><span>Piso <b>$${nf(b[1])}</b></span><span>Promedio <b>$${nf((b[1]+b[2])/2)}</b></span>`:"");
+  };
+  svg.onpointerleave=()=>{cur.setAttribute("visibility","hidden");pt.setAttribute("visibility","hidden");
+    hb.textContent="Pasá el cursor sobre el gráfico para leer día a día.";};
+  document.querySelectorAll("#rangos button").forEach(b=>b.setAttribute("aria-pressed",+b.dataset.m===S.meses));
+}
+const render=()=>{lectura();dibujar();};
+(async()=>{
+  try{[usd,bandas]=await Promise.all([csv("data/mayorista.csv"),csv("data/bandas.csv")]);}
+  catch(e){document.querySelector(".main").innerHTML='<p class="error">No se pudieron cargar los datos. Probá recargar la página.</p>';return;}
+  usd=usd.filter(r=>r[0]>=Date.UTC(2025,0,1));
+  document.querySelectorAll("#rangos button").forEach(b=>b.onclick=()=>{S.meses=+b.dataset.m;dibujar();});
+  $("prom").onchange=e=>{S.prom=e.target.checked;dibujar();};
+  let an=0; new ResizeObserver(()=>{const w=$("chart").clientWidth;if(w!==an){an=w;dibujar();}}).observe($("chart"));
+  render(); vivo=await traerVivo(); if(vivo)render();
+})();
+</script>
+</body>
+</html>
